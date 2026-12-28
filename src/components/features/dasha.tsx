@@ -1,0 +1,21 @@
+"use client";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { subPeriods, type DashaPeriod, type Graha } from "@/lib/core/nakshatra";
+import { formatInZone } from "@/lib/core/time";
+import type { DashaReading } from "@/lib/engines/vedic/interpret";
+import { Tag, toneFor } from "@/components/ui";
+import { Glyph } from "@/components/charts/scene-svg";
+import { span } from "@/lib/shared/format";
+
+const LEVEL = ["Mahadasha", "Antardasha", "Pratyantardasha", "Sookshma dasha", "Prana dasha"];
+/** Drill-down timeline over the five Vimshottari levels. */
+export function DashaExplorer({ periods, now, birth, zone, readings }: { periods: DashaPeriod[]; now: number; birth: number; zone: string; readings?: Partial<Record<Graha, DashaReading>> }) {
+  const [trail, setTrail] = useState<DashaPeriod[]>([]), level = trail.length, rows = level ? subPeriods(trail[level - 1]) : periods, a = Math.max(rows[0].start, level ? -Infinity : birth), b = rows[rows.length - 1].end, fine = level >= 3, d = (x: number) => formatInZone(x, zone, fine ? "d LLL yyyy, HH:mm" : "d LLL yyyy"), isNow = (p: DashaPeriod) => now >= p.start && now < p.end, last = trail[level - 1];
+  const toNow = () => { const t: DashaPeriod[] = []; let l = periods; for (let i = 0; i < 2; i++) { const p = l.find(isNow); if (!p) break; t.push(p); l = subPeriods(p); } setTrail(t); };
+  return <div><div className="mb-3 flex flex-wrap items-center gap-1 text-sm"><button className={level ? "link" : "font-semibold"} onClick={() => setTrail([])}>All periods</button>{trail.map((t, i) => <span key={i} className="flex items-center gap-1"><ChevronRight size={14} className="text-muted" /><button className={i === level - 1 ? "font-semibold" : "link"} onClick={() => setTrail(trail.slice(0, i + 1))}>{t.lord}</button></span>)}<button className="btn btn-quiet btn-small ml-auto" onClick={toNow}>Go to now</button></div>
+    <div className="overflow-x-auto pb-1"><div className="relative flex h-20 min-w-[44rem] border border-rule-strong bg-leaf">{rows.map((p) => { const s = Math.max(p.start, a), w = ((p.end - s) / (b - a)) * 100; return <button key={p.lord} onClick={() => level < 4 && setTrail([...trail, p])} title={`${p.lord}: ${d(p.start)} to ${d(p.end)}`} aria-label={`${p.lord}, ${d(p.start)} to ${d(p.end)}${isNow(p) ? ", running now" : ""}`} style={{ width: `${w}%` }} className={`flex min-w-0 flex-col items-center justify-center gap-1 border-r border-rule last:border-0 ${isNow(p) ? "bg-gold-soft" : "hover:bg-leaf-2"}`}><Glyph id={p.lord} size={18} className={isNow(p) ? "text-gold" : "text-muted"} /><span className={`max-w-full truncate px-1 text-xs ${isNow(p) ? "font-semibold" : ""}`}>{w > 5 ? p.lord : p.lord.slice(0, 2)}</span></button>; })}{now > a && now < b ? <span aria-hidden className="absolute inset-y-0 w-0.5 bg-madder" style={{ left: `${((now - a) / (b - a)) * 100}%` }} /> : null}</div></div>
+    <p className="mt-1 mb-4 text-xs text-muted">Widths are proportional to time. The red line is now. {level < 4 ? "Select a period to open the level below it." : "Prana dasha is the finest level."}</p>
+    {last && readings?.[last.lord] ? <div className="mb-4 border-l-[3px] border-gold pl-4 text-sm"><Tag tone={toneFor(readings[last.lord]!.tone)}>{readings[last.lord]!.tone}</Tag><p className="mt-1 max-w-[72ch]">{readings[last.lord]!.text}</p></div> : null}
+    <div className="table-wrap"><table className="data"><caption className="sr-only">{LEVEL[level]} table</caption><thead><tr><th scope="col">{LEVEL[level]}</th><th scope="col">Starts</th><th scope="col">Ends</th><th scope="col" className="r">Length</th><th scope="col">Status</th></tr></thead><tbody>{rows.map((p) => <tr key={p.lord} className={isNow(p) ? "bg-gold-soft" : ""}><td>{level < 4 ? <button className="link font-semibold" onClick={() => setTrail([...trail, p])}>{p.lord}</button> : p.lord}</td><td className="whitespace-nowrap">{d(p.start)}{p.start < birth ? " (before birth)" : ""}</td><td className="whitespace-nowrap">{d(p.end)}</td><td className="r">{span(p.end - p.start)}</td><td className="whitespace-nowrap">{isNow(p) ? `Running, ${span(p.end - now)} left` : p.end <= now ? "Past" : `In ${span(p.start - now)}`}</td></tr>)}</tbody></table></div></div>;
+}

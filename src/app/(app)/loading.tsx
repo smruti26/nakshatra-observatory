@@ -1,0 +1,1 @@
+export default function Loading() { return <div role="status" aria-label="Calculating"><div className="skeleton h-10 w-72" /><div className="skeleton mt-4 h-5 w-[28rem] max-w-full" /><div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="skeleton aspect-square" /><div className="skeleton h-80" /></div></div>; }

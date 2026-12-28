@@ -1,0 +1,3 @@
+"use client";
+import { useEffect } from "react";
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) { useEffect(() => { console.error(error); }, [error]); return <div className="mx-auto max-w-xl px-6 py-24"><h1>This page could not be calculated</h1><p className="mt-3 text-muted">The rest of the application still works. Try again, or check that the database is reachable.</p>{error.digest ? <p className="num mt-2 text-sm text-muted">Reference for the server log: {error.digest}</p> : null}<button className="btn btn-primary mt-6" onClick={reset}>Try again</button></div>; }

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "@fontsource/eczar/latin-500.css"; @import "@fontsource/eczar/latin-600.css"; @import "@fontsource/eczar/devanagari-500.css";
+@import "@fontsource/mukta/latin-400.css"; @import "@fontsource/mukta/latin-600.css"; @import "@fontsource/mukta/latin-ext-400.css"; @import "@fontsource/mukta/devanagari-400.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Named for the materials of the subject: palm-leaf ivory, night sky, gold ruling, copper-green ink, madder red. */
+:root {
+  --night: #101b36; --night-2: #1a2747; --on-night: #f1ecdd; --on-night-muted: #aeb6ca; --gilt: #c9a75c;
+  --page: #f6f2e7; --leaf: #fdfbf4; --leaf-2: #f1ebdb; --ink: #1a2236; --muted: #5c6376; --rule: #d9d0b9; --rule-strong: #a89d80;
+  --gold: #86641a; --gold-soft: #ecdfbd; --verdigris: #235f56; --verdigris-soft: #dbe9e2; --madder: #963a30; --madder-soft: #f3ded8; --focus: #2f5bb7;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1730; --leaf: #15203d; --leaf-2: #1c294a; --ink: #eee9da; --muted: #a9b1c6; --rule: #2f3d61; --rule-strong: #5e6b8e;
+  --gold: #d6b566; --gold-soft: #3b3a45; --verdigris: #7cc3b2; --verdigris-soft: #1d3b48; --madder: #e59a8d; --madder-soft: #43283b; --focus: #8fb2ff; --night: #0a1226;
+}
+@theme inline {
+  --color-night: var(--night); --color-night-2: var(--night-2); --color-on-night: var(--on-night); --color-on-night-muted: var(--on-night-muted); --color-gilt: var(--gilt); --color-page: var(--page); --color-leaf: var(--leaf); --color-leaf-2: var(--leaf-2); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-rule: var(--rule); --color-rule-strong: var(--rule-strong); --color-gold: var(--gold); --color-gold-soft: var(--gold-soft); --color-verdigris: var(--verdigris); --color-verdigris-soft: var(--verdigris-soft); --color-madder: var(--madder); --color-madder-soft: var(--madder-soft);
+  --font-display: "Eczar", Georgia, serif; --font-sans: "Mukta", system-ui, sans-serif;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-base: 1.0625rem; --text-lg: 1.1875rem; --text-xl: 1.4375rem; --text-2xl: 1.8125rem; --text-3xl: 2.375rem; --text-4xl: 3.25rem;
+}
+@layer base {
+  html { background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.55; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.18; text-wrap: balance; }
+  h1 { font-size: var(--text-3xl); letter-spacing: -0.01em; }
+  h2 { font-size: var(--text-xl); }
+  h3 { font-size: var(--text-lg); }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button, summary, select, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  * { border-color: var(--rule); }
+}
+@layer components {
+  /* Ruled leaf: the double outer line of a manuscript page. Reserved for the principal chart on a page. */
+  .plate { background: var(--leaf); border: 1px solid var(--rule-strong); outline: 1px solid var(--rule); outline-offset: 3px; }
+  .panel { background: var(--leaf); border: 1px solid var(--rule); }
+  .control { min-height: 2.75rem; width: 100%; background: var(--leaf); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 0.375rem 0.75rem; color: var(--ink); font-size: 1rem; }
+  .control[aria-invalid="true"] { border-color: var(--madder); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.375rem 1.125rem; border-radius: 2px; font-weight: 600; font-size: var(--text-sm); border: 1px solid transparent; white-space: nowrap; }
+  .btn-primary { background: var(--night-2); color: var(--on-night); }
+  .btn-primary:hover { background: #27375f; }
+  [data-theme="dark"] .btn-primary { background: var(--gold); color: #14203f; }
+  .btn-gilt { background: var(--gilt); color: #14203f; }
+  .btn-gilt:hover { background: #dabb74; }
+  .btn-quiet { border-color: var(--rule-strong); color: var(--ink); background: transparent; }
+  .btn-quiet:hover { background: var(--leaf-2); }
+  .btn-danger { color: var(--madder); border-color: var(--madder); background: transparent; }
+  .btn-danger:hover { background: var(--madder-soft); }
+  .btn-small { min-height: 2.25rem; padding: 0.125rem 0.75rem; }
+  .btn:disabled { opacity: 0.55; }
+  .link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; }
+  .data { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .data th { text-align: left; font-weight: 600; color: var(--muted); padding: 0.5rem 0.875rem 0.5rem 0; border-bottom: 1px solid var(--rule-strong); vertical-align: bottom; white-space: nowrap; }
+  .data td { padding: 0.5rem 0.875rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; font-variant-numeric: tabular-nums; }
+  .data tr:last-child td { border-bottom: 0; }
+  .data .r { text-align: right; }
+  .skeleton { background: var(--leaf-2); animation: pulse 1.6s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { aside, header, .no-print { display: none !important; } }

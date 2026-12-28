@@ -1,0 +1,13 @@
+"use client";
+import { useState } from "react";
+import { Check as Yes, X } from "lucide-react";
+import type { YogaResult } from "@/lib/engines/vedic/yogas";
+import { Meter, Tag, toneFor } from "@/components/ui";
+import { Segmented } from "@/components/ui/client";
+export function YogaList({ yogas }: { yogas: YogaResult[] }) {
+  const [f, setF] = useState<"all" | "strong" | "moderate" | "weak" | "cancelled">("all"), list = yogas.filter((y) => f === "all" || y.verdict === f), n = (v: string) => yogas.filter((y) => y.verdict === v).length;
+  return <div><Segmented label="Filter by strength" value={f} onChange={setF} options={[{ value: "all", label: `All ${yogas.length}` }, { value: "strong", label: `Strong ${n("strong")}` }, { value: "moderate", label: `Moderate ${n("moderate")}` }, { value: "weak", label: `Weak ${n("weak")}` }, { value: "cancelled", label: `Cancelled ${n("cancelled")}` }]} />
+    <div className="mt-4 divide-y divide-rule border-y border-rule">{list.length ? list.map((y) => <details key={y.id} className="group py-3"><summary className="grid list-none items-center gap-x-5 gap-y-1 sm:grid-cols-[minmax(0,1fr)_7rem_11rem]"><span className="font-semibold">{y.name}</span><span><Tag tone={toneFor(y.verdict)}>{y.verdict}</Tag></span><Meter value={y.strength} tone={toneFor(y.verdict)} label={`${y.name} strength`} /></summary>
+      <div className="mt-3 grid gap-6 pb-2 text-sm md:grid-cols-2"><div><p className="max-w-[60ch]">{y.interpretation}</p><p className="mt-3 text-muted">{y.planets.length ? `Planets: ${y.planets.join(", ")}. ` : ""}{y.houses.length ? `Houses: ${[...new Set(y.houses)].join(", ")}. ` : ""}Source: {y.source}.</p></div>
+        <div className="space-y-4"><div><h4 className="mb-1 font-sans font-semibold">Formation</h4><ul className="space-y-1">{y.conditions.map((c) => <li key={c.text} className="flex gap-2">{c.met ? <Yes size={16} className="mt-0.5 shrink-0 text-verdigris" aria-label="Met" /> : <X size={16} className="mt-0.5 shrink-0 text-madder" aria-label="Not met" />}{c.text}</li>)}</ul></div>{y.cancellations.length ? <div><h4 className="mb-1 font-sans font-semibold">Cancelling or weakening factors</h4><ul className="space-y-1">{y.cancellations.map((c) => <li key={c.text} className={c.met ? "" : "text-muted"}>{c.met ? "Applies: " : "Does not apply: "}{c.text}</li>)}</ul></div> : null}<div><h4 className="mb-1 font-sans font-semibold">Strength in this chart</h4><ul className="space-y-0.5 text-muted">{y.context.map((c) => <li key={c}>{c}</li>)}</ul></div></div></div></details>) : <p className="py-6 text-muted">No yoga in this group.</p>}</div></div>;
+}

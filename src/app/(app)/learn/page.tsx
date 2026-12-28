@@ -1,0 +1,6 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ARTICLES, GLOSSARY } from "@/content/learn";
+import { PageHead } from "@/components/ui";
+export const metadata: Metadata = { title: "Learning centre", description: "Plain-language guides to Vedic, KP and Western astrology, Panchang, and how every number in this application is calculated." };
+export default function Page() { const groups = [...new Set(ARTICLES.map((a) => a.group))]; return <><PageHead title="Learning centre">Short guides to each system and to how this application calculates.</PageHead><div className="space-y-10">{groups.map((g) => <section key={g}><h2 className="mb-2">{g}</h2><ul className="divide-y divide-rule border-y border-rule-strong">{ARTICLES.filter((a) => a.group === g).map((a) => <li key={a.slug}><Link href={`/learn/${a.slug}`} className="grid gap-x-8 py-3 hover:bg-leaf-2 md:grid-cols-[18rem_minmax(0,1fr)]"><span className="font-semibold">{a.title}</span><span className="text-muted">{a.summary}</span></Link></li>)}</ul></section>)}<section id="glossary"><h2 className="mb-3">Glossary</h2><dl className="gap-x-10 md:columns-2">{GLOSSARY.map(([t, d]) => <div key={t} className="mb-3 break-inside-avoid"><dt className="font-semibold">{t}</dt><dd className="text-sm text-muted">{d}</dd></div>)}</dl></section></div></>; }
